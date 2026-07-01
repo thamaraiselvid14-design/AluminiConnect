@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { supabase } from "./supabase";
+import { supabase, isConfigured } from "./supabase";
 import {
   GraduationCap, Users, Calendar, Bell, Search, ChevronRight,
   BarChart2, Settings, LogOut, Menu, X, Mail, Phone, MapPin,
@@ -2496,6 +2496,11 @@ export default function App() {
   useEffect(() => {
     document.body.style.fontFamily = "'Poppins', sans-serif";
 
+    if (!isConfigured) {
+      setLoading(false);
+      return;
+    }
+
     // Check active session on mount
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       setSession(session);
@@ -2552,6 +2557,44 @@ export default function App() {
   };
 
   const isDashboard = ["student-dashboard", "alumni-dashboard", "admin-dashboard", "directory", "profile", "events", "create-event", "jobs", "post-job", "employer-dashboard", "admin-job-dashboard"].includes(page) && role !== "guest";
+
+  if (!isConfigured) {
+    return (
+      <div className="min-h-screen bg-slate-900 text-slate-100 flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-slate-800 border border-slate-700/60 rounded-3xl p-8 shadow-2xl text-center space-y-6">
+          <div className="w-16 h-16 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-center justify-center mx-auto text-amber-500 animate-pulse">
+            <AlertCircle size={32} />
+          </div>
+          <div className="space-y-2">
+            <h1 className="text-2xl font-bold tracking-tight">Configuration Required</h1>
+            <p className="text-sm text-slate-400 leading-relaxed">
+              Supabase environment variables are missing. Please configure them in your Vercel Project Settings to run the application.
+            </p>
+          </div>
+          <div className="bg-slate-900/50 rounded-xl p-4 text-left border border-slate-700/50 space-y-3 font-mono text-xs text-slate-300">
+            <div>
+              <span className="text-amber-400 font-semibold">VITE_SUPABASE_URL</span>
+              <div className="text-slate-500 italic mt-0.5">// Add to Vercel Environment Variables</div>
+            </div>
+            <div className="pt-2 border-t border-slate-700/30">
+              <span className="text-amber-400 font-semibold">VITE_SUPABASE_ANON_KEY</span>
+              <div className="text-slate-500 italic mt-0.5">// Add to Vercel Environment Variables</div>
+            </div>
+          </div>
+          <div className="pt-2">
+            <a 
+              href="https://vercel.com" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center w-full px-5 py-3 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-xl transition-all shadow-lg shadow-blue-600/20 cursor-pointer"
+            >
+              Go to Vercel Dashboard
+            </a>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (loading) {
     return (
